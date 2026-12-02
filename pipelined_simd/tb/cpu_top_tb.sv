@@ -47,6 +47,9 @@ module cpu_top_tb;
     endtask
 
     initial begin
+        $dumpfile("tb/cpu_top.vcd");
+        $dumpvars(0, cpu_top_tb);
+
         nop_instruction = 25'b11_0000_0000_00000_00000_00000;
         results_file = $fopen("tb/cpu_results.log", "w");
         if (results_file == 0)

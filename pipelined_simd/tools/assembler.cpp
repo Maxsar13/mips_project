@@ -7,7 +7,7 @@
 // commas are optional
 // hash slash slash and semicolon start comments
 //
-// accepts the descriptive r4 aliases listed with the r4 opcode map
+// accepts the descriptive and compact r4 aliases listed with the r4 opcode map
 
 #include <algorithm>
 #include <array>
@@ -41,6 +41,8 @@ const OpcodeMap kR4Modes = {
     {"lmaddl", 4},    {"lmaddh", 5},    {"lmsubl", 6},    {"lmsubh", 7},
     {"sima_low", 0},  {"sima_high", 1}, {"sims_low", 2},  {"sims_high", 3},
     {"slima_low", 4}, {"slima_high", 5},{"slims_low", 6}, {"slims_high", 7},
+    {"simalw", 0},    {"simahw", 1},    {"simslw", 2},    {"simshw", 3},
+    {"slmalw", 4},    {"slmahw", 5},    {"slmslw", 6},    {"slmshw", 7},
 };
 
 // accepts upper case or lower case assembly source
@@ -91,10 +93,10 @@ std::uint32_t parse_number(const std::string& text, std::uint32_t maximum,
     }
 }
 
-// validates the r zero through r thirty one register form
+// validates either r0 through r31 or $0 through $31 register forms
 std::uint32_t parse_register(const std::string& text) {
-    if (text.size() < 2 || text.front() != 'r')
-        throw std::runtime_error("register must use r0 through r31: " + text);
+    if (text.size() < 2 || (text.front() != 'r' && text.front() != '$'))
+        throw std::runtime_error("register must use r0 through r31 or $0 through $31: " + text);
     return parse_number(text.substr(1), 31, "register number");
 }
 
@@ -130,12 +132,17 @@ std::uint32_t assemble(const std::vector<std::string>& tokens,
         return encode_r3(0, 0, 0, 0);
     }
 
-    // li selects one sixteen bit lane and preserves the other lanes
+    // li selects one sixteen bit lane and preserves the other lanes.  The
+    // original syntax is "li rD, lane, immediate".  Dollar-register source
+    // files use the conventional "li $D, immediate, lane" spelling.
     if (mnemonic == "li") {
         require_operand_count(tokens, 3, line_number);
         const std::uint32_t rd = parse_register(tokens[1]);
-        const std::uint32_t lane = parse_number(tokens[2], 7, "LI lane");
-        const std::uint32_t immediate = parse_number(tokens[3], 0xffff, "LI immediate");
+        const bool dollar_register = tokens[1].front() == '$';
+        const std::uint32_t lane = parse_number(
+            tokens[dollar_register ? 3 : 2], 7, "LI lane");
+        const std::uint32_t immediate = parse_number(
+            tokens[dollar_register ? 2 : 3], 0xffff, "LI immediate");
         return (lane << 21) | (immediate << 5) | rd;
     }
 
