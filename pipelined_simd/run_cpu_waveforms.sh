@@ -37,7 +37,7 @@ set -e
 
 if [[ -f tb/cpu_top.vcd && "${OPEN_GTKWAVE:-1}" == "1" ]]; then
     echo "Opening tb/cpu_top.vcd in GTKWave..."
-    gtkwave tb/cpu_top.vcd >/dev/null 2>&1 &
+    gtkwave tb/cpu_top.vcd tb/cpu_top.gtkw >/dev/null 2>&1 &
 elif [[ -f tb/cpu_top.vcd ]]; then
     echo "Created tb/cpu_top.vcd."
 else
