@@ -1,0 +1,58 @@
+[*] CPU pipeline debug view
+[dumpfile] "tb/cpu_top.vcd"
+[timestart] 0
+[size] 1600 900
+[pos] 20 45
+[sst_width] 260
+[signals_width] 440
+@28
+cpu_top_tb.clk
+cpu_top_tb.rst
+cpu_top_tb.debug_alu_write_en
+cpu_top_tb.debug_wb_write_en
+cpu_top_tb.dut.forward_rs1
+cpu_top_tb.dut.forward_rs2
+cpu_top_tb.dut.forward_rs3
+@22
+cpu_top_tb.debug_if_instruction[24:0]
+cpu_top_tb.debug_id_instruction[24:0]
+cpu_top_tb.debug_ex_instruction[24:0]
+cpu_top_tb.debug_alu_rs1[127:0]
+cpu_top_tb.debug_alu_rs2[127:0]
+cpu_top_tb.debug_alu_rs3[127:0]
+cpu_top_tb.debug_alu_result[127:0]
+cpu_top_tb.debug_alu_rd[4:0]
+cpu_top_tb.debug_wb_data[127:0]
+cpu_top_tb.debug_wb_rd[4:0]
+cpu_top_tb.debug_registers[0].value[127:0]
+cpu_top_tb.debug_registers[1].value[127:0]
+cpu_top_tb.debug_registers[2].value[127:0]
+cpu_top_tb.debug_registers[3].value[127:0]
+cpu_top_tb.debug_registers[4].value[127:0]
+cpu_top_tb.debug_registers[5].value[127:0]
+cpu_top_tb.debug_registers[6].value[127:0]
+cpu_top_tb.debug_registers[7].value[127:0]
+cpu_top_tb.debug_registers[8].value[127:0]
+cpu_top_tb.debug_registers[9].value[127:0]
+cpu_top_tb.debug_registers[10].value[127:0]
+cpu_top_tb.debug_registers[11].value[127:0]
+cpu_top_tb.debug_registers[12].value[127:0]
+cpu_top_tb.debug_registers[13].value[127:0]
+cpu_top_tb.debug_registers[14].value[127:0]
+cpu_top_tb.debug_registers[15].value[127:0]
+cpu_top_tb.debug_registers[16].value[127:0]
+cpu_top_tb.debug_registers[17].value[127:0]
+cpu_top_tb.debug_registers[18].value[127:0]
+cpu_top_tb.debug_registers[19].value[127:0]
+cpu_top_tb.debug_registers[20].value[127:0]
+cpu_top_tb.debug_registers[21].value[127:0]
+cpu_top_tb.debug_registers[22].value[127:0]
+cpu_top_tb.debug_registers[23].value[127:0]
+cpu_top_tb.debug_registers[24].value[127:0]
+cpu_top_tb.debug_registers[25].value[127:0]
+cpu_top_tb.debug_registers[26].value[127:0]
+cpu_top_tb.debug_registers[27].value[127:0]
+cpu_top_tb.debug_registers[28].value[127:0]
+cpu_top_tb.debug_registers[29].value[127:0]
+cpu_top_tb.debug_registers[30].value[127:0]
+cpu_top_tb.debug_registers[31].value[127:0]

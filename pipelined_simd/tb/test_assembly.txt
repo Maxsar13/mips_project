@@ -1,0 +1,53 @@
+LI $0, 0x6767, 0
+LI $1, 0x0123, 0
+LI $2, 0x4567, 0
+LI $3, 0x89AB, 0
+LI $4, 0xCDEF, 0
+LI $5, 0x0ECE, 0
+LI $6, 0x0345, 0
+LI $7, 0x0F0F, 0
+LI $8, 0xFFFF, 0
+LI $9, 0x8000, 0
+LI $10, 0x7FFF, 0
+NOP
+NOP
+SIMALW $11, $1, $2, $3
+SIMAHW $12, $11, $4, $5
+SIMSLW $13, $2, $3, $4
+SIMSHW $14, $13, $5, $6
+SLMALW $15, $3, $4, $5
+SLMAHW $16, $15, $6, $7
+SLMSLW $17, $4, $5, $6
+SLMSHW $18, $17, $7, $8
+NOP
+NOP
+ABSDB $19, $1, $2
+ABSDB $20, $19, $9
+AU $21, $2, $3
+AU $22, $21, $4
+CNT1W $23, $6
+CNT1W $24, $23
+AHS $25, $8, $9
+AHS $26, $25, $10
+OR $27, $1, $2
+OR $28, $27, $3
+BCW $29, $4
+BCW $30, $29
+MAXWS $11, $5, $6
+MINWS $12, $11, $7
+MINWS $13, $8, $9
+MAXWS $14, $13, $10
+MLHU $15, $6, $7
+MLHU $16, $15, $8
+MLHCU $17, $1, 5
+MLHCU $18, $17, 3
+AND $19, $2, $3
+AND $20, $19, $4
+CNTLZ $21, $8
+CNTLZ $22, $21
+ROTW $23, $1, $2
+ROTW $24, $23, $3
+SFWU $25, $3, $4
+SFWU $26, $25, $5
+SFHS $27, $6, $7
+SFHS $28, $27, $8
