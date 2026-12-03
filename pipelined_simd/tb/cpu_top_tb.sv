@@ -42,6 +42,11 @@ module cpu_top_tb;
         end
     endgenerate
 
+    // instruction coverage: which instructions reached the EX stage
+    bit seen_li;
+    bit seen_r3 [16];
+    bit seen_r4 [8];
+
     cpu_top dut (
         .clk(clk),
         .rst(rst)
@@ -111,9 +116,12 @@ module cpu_top_tb;
         failures = 0;
         forwarding_events = 0;
         invalid_forwarding_events = 0;
+        seen_li = 0;
+        foreach (seen_r3[i]) seen_r3[i] = 0;
+        foreach (seen_r4[i]) seen_r4[i] = 0;
         $fdisplay(
             results_file,
-            "cycle IF_instruction ID_instruction EX_instruction ID_rs1 ID_rs2 ID_rs3 EX_rs1 EX_rs2 EX_rs3 ALU_result WB_rd WB_data WB_en fwd_rs1 fwd_rs2 fwd_rs3 fwd_rd"
+            "cycle IF_instruction ID_instruction EX_instruction ID_rs1 ID_rs2 ID_rs3 EX_rs1 EX_rs2 EX_rs3 ALU_result WB_rd WB_data WB_en fwd_rs1 fwd_rs2 fwd_rs3"
         );
 
         repeat (2) @(negedge clk);
@@ -132,6 +140,25 @@ module cpu_top_tb;
             end
         end
 
+        // ---- every instruction was executed
+        if (!seen_li) begin
+            failures++;
+            $display("FAIL: program never executed li");
+        end
+        for (int op = 0; op < 16; op++) begin
+            if (!seen_r3[op]) begin
+                failures++;
+                $display("FAIL: program never executed R3 opcode %04b", 4'(op));
+            end
+        end
+        for (int mode = 0; mode < 8; mode++) begin
+            if (!seen_r4[mode]) begin
+                failures++;
+                $display("FAIL: program never executed R4 mode %03b", 3'(mode));
+            end
+        end
+
+        // ---- forwarding
         if (forwarding_events == 0) begin
             failures++;
             $display("FAIL: program exercised no forwarding paths");
@@ -146,8 +173,9 @@ module cpu_top_tb;
         $fclose(regfile_before_file);
         $fclose(regfile_after_file);
         if (failures != 0)
-            $fatal(1, "CPU regression failed: %0d register mismatches", failures);
-        $display("PASS: CPU program completed with %0d register checks", 32);
+            $fatal(1, "CPU regression failed: %0d check(s) failed", failures);
+        $display("PASS: 32 registers correct, all 25 instructions executed, %0d forwarding events",
+                 forwarding_events);
         $finish;
     end
 
@@ -156,7 +184,7 @@ module cpu_top_tb;
         if (!rst) begin
             $fdisplay(
                 results_file,
-                "%0d %h %h %h %h %h %h %h %h %h %h r%0d %h %b %b %b %b %b",
+                "%0d %h %h %h %h %h %h %h %h %h %h r%0d %h %b %b %b %b",
                 cycle,
                 dut.instruction,
                 dut.if_id_instr_out,
@@ -173,16 +201,23 @@ module cpu_top_tb;
                 dut.ex_wb_write_en_out,
                 dut.forward_rs1,
                 dut.forward_rs2,
-                dut.forward_rs3,
-                dut.forward_rd
+                dut.forward_rs3
             );
+
+            // record which instruction is in EX this cycle
+            casez (dut.id_ex_instr_out[24:23])
+                2'b0?: seen_li = 1;
+                2'b10: seen_r4[dut.id_ex_instr_out[22:20]] = 1;
+                2'b11: seen_r3[dut.id_ex_instr_out[18:15]] = 1;
+            endcase
+
             if ((dut.forward_rs1 && (dut.id_ex_rs1 != '0)) ||
                 (dut.forward_rs2 && (dut.id_ex_rs2 != '0)) ||
                 (dut.forward_rs3 && (dut.id_ex_rs3 != '0)))
                 forwarding_events++;
-            if ((dut.forward_rs1 && !dut.id_ex_rs1_valid) ||
-                (dut.forward_rs2 && !dut.id_ex_rs2_valid) ||
-                (dut.forward_rs3 && !dut.id_ex_rs3_valid))
+            if ((dut.forward_rs1 && !dut.data_forward_inst.id_ex_rs1_valid) ||
+                (dut.forward_rs2 && !dut.data_forward_inst.id_ex_rs2_valid) ||
+                (dut.forward_rs3 && !dut.data_forward_inst.id_ex_rs3_valid))
                 invalid_forwarding_events++;
             cycle++;
         end
