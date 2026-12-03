@@ -16,6 +16,32 @@ module cpu_top_tb;
     integer expected_register_count;
     integer run_cycles;
 
+    // Flat debug signals make key pipeline state easy to find in GTKWave.
+    // They also expose the unpacked register and instruction memories, which
+    // are not emitted directly by Icarus's VCD dumper.
+    wire [24:0] debug_if_instruction = dut.instruction;
+    wire [24:0] debug_id_instruction = dut.if_id_instr_out;
+    wire [24:0] debug_ex_instruction = dut.id_ex_instr_out;
+    wire [127:0] debug_alu_rs1 = dut.muxed_rs1;
+    wire [127:0] debug_alu_rs2 = dut.muxed_rs2;
+    wire [127:0] debug_alu_rs3 = dut.muxed_rs3;
+    wire [127:0] debug_alu_result = dut.rd_out;
+    wire [4:0] debug_alu_rd = dut.wr_addr;
+    wire debug_alu_write_en = dut.write_en;
+    wire [127:0] debug_wb_data = dut.ex_wb_rd_out_out;
+    wire [4:0] debug_wb_rd = dut.ex_wb_wr_addr_out;
+    wire debug_wb_write_en = dut.ex_wb_write_en_out;
+
+    genvar debug_index;
+    generate
+        for (debug_index = 0; debug_index < 32; debug_index++) begin : debug_registers
+            wire [127:0] value = dut.regfile_inst.regs[debug_index];
+        end
+        for (debug_index = 0; debug_index < 64; debug_index++) begin : debug_instruction_memory
+            wire [24:0] value = dut.instruction_buffer_inst.buffer[debug_index];
+        end
+    endgenerate
+
     cpu_top dut (
         .clk(clk),
         .rst(rst)
